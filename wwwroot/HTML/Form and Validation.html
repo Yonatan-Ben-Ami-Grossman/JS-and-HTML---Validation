@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Form</title>
+</head>
+<body>
+
+    <table border="1" width="100%" cellpadding="10">
+        <tr>
+            <td align="center">Home</td>
+            <td align="center">Project</td>
+            <td align="center">About Us</td>
+            <td align="center">Regulations</td>
+            <td align="center">Contact Us</td>
+        </tr>
+        <tr>
+            <td colspan="5" align="center">
+                <h2 style="color:forestgreen">Registration Page</h2>
+            </td>
+        </tr>
+    </table>
+
+    <br>
+
+    <form action="https://localhost:7094/HTML/HTML%20Tables.html" onsubmit="return validate()">
+        <table border="1" width="100%" cellpadding="10">
+            <tr>
+                <td width="50%" valign="top">
+                    <table width="100%" cellpadding="5">
+                        <tr>
+                            <td>First Name:</td>
+                            <td>
+                                <input type="text" id="fName" name="firstName" maxlength="50">
+                                <span id="fName_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Last Name:</td>
+                            <td>
+                                <input type="text" id="lName" name="lastName" maxlength="50">
+                                <span id="lName_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Email:</td>
+                            <td>
+                                <input type="text" id="uEmail" name="email" maxlength="50">
+                                <span id="email_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Password:</td>
+                            <td>
+                                <input type="password" id="uPass" name="password" maxlength="50">
+                                <span id="password_error" style="color:red;"></span><br>
+                                <input type="checkbox" onclick="showPassword()"> Show Password
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Confirm Password:</td>
+                            <td>
+                                <input type="password" id="confirmPassword" name="confirmPassword" maxlength="50">
+                                <span id="confirmPassword_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td width="50%" valign="top">
+                    <table width="100%" cellpadding="5">
+                        <tr>
+                            <td>Phone:</td>
+                            <td>
+                                <select id="m.Pref" name="prefix"></select>
+                                <input type="text" id="uMobile" name="phone" maxlength="7">
+                                <span id="phone_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Date of Birth:</td>
+                            <td>
+                                <select id="day" name="day"></select>
+                                <select id="month" name="month" onchange="dayInitilize()"></select>
+                                <select id="year" name="year" onchange="dayInitilize()"></select>
+                                <span id="dob_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Gender:</td>
+                            <td>
+                                <input type="radio" name="gender" value="male"> Male
+                                <input type="radio" name="gender" value="female"> Female
+                                <input type="radio" name="gender" value="other"> Other (or don't want to say)
+                                <span id="gender_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <input type="checkbox" id="agreeTerms"> I have read and agree to the <a href="#">site regulations</a>
+                                <span id="agreeTerms_error" style="color:red;"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" align="center">
+                                <input type="submit" value="Submit" style="font-size: 30px; background-color: green; color:white">
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </form>
+
+    <script>
+                window.onload = pageInitilize;
+
+                function pageInitilize() {
+                    mobilePrefInitilize();
+                    dayInitilize();
+                    monthInitilize();
+                    yearInitilize();
+                }
+
+                function addUniqueOption(selectElement, value, text) {
+                    for (var j = 0; j < selectElement.options.length; j++) {
+                        if (selectElement.options[j].value === String(value)) {
+                            return; // כבר קיים - מונע כפילות
+                        }
+                    }
+                    var option = document.createElement("option");
+                    option.value = value;
+                    option.text = text;
+                    selectElement.appendChild(option);
+                }
+
+                function isLeapYear(year) {
+                    if (!year) {
+                        return false;
+                    }
+                    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+                }
+
+                function initializeElement(elementId) {
+                    var element = document.getElementById(elementId);
+                    if (element) {
+                        element.style.borderColor = "";
+                    }
+                    if (elementId === "day") {
+                        var dobError = document.getElementById("dob_error");
+                        if (dobError) {
+                            dobError.innerHTML = "";
+                        }
+                    }
+                }
+
+                function updateControl(controlName, errorMessage) {
+                    var control = document.getElementById("day");
+                    var errorControl = document.getElementById("dob_error");
+                    if (control) {
+                        control.style.borderColor = "Red";
+                    }
+                    if (errorControl) {
+                        errorControl.innerHTML = errorMessage;
+                    }
+                }
+
+                function dayInitilize() {
+                    var bDay = document.getElementById("day");
+                    var bMonth = document.getElementById("month");
+                    var bYear = document.getElementById("year");
+
+                    var selectedDay = bDay.value;
+                    var monthVal = parseInt(bMonth.value);
+                    var yearVal = parseInt(bYear.value);
+                    var daysInMonth = 31;
+
+                    if (monthVal === 4 || monthVal === 6 || monthVal === 9 || monthVal === 11) {
+                        daysInMonth = 30;
+                    } else if (monthVal === 2) {
+                        daysInMonth = isLeapYear(yearVal) ? 29 : 28;
+                    }
+
+                    bDay.innerHTML = "";
+                    addUniqueOption(bDay, "", "Day");
+
+                    for (var i = 1; i <= daysInMonth; i++) {
+                        addUniqueOption(bDay, i, i);
+                    }
+
+                    if (selectedDay !== "" && parseInt(selectedDay) <= daysInMonth) {
+                        bDay.value = selectedDay;
+                    }
+                }
+
+                function monthInitilize() {
+                    var bMonth = document.getElementById("month");
+                    bMonth.innerHTML = "";
+                    addUniqueOption(bMonth, "", "Month");
+
+                    for (var i = 1; i <= 12; i++) {
+                        addUniqueOption(bMonth, i, i);
+                    }
+                }
+
+                function yearInitilize() {
+                    var bYear = document.getElementById("year");
+                    bYear.innerHTML = "";
+                    addUniqueOption(bYear, "", "Year");
+
+                    for (var i = 2026; i >= 1900; i--) {
+                        addUniqueOption(bYear, i, i);
+                    }
+                }
+
+                function mobilePrefInitilize() {
+                    var prefs = ["050", "051", "052", "053", "054", "055", "057", "058", "059"];
+                    var mPref = document.getElementById("m.Pref");
+                    mPref.innerHTML = "";
+
+                    for (var i = 0; i < prefs.length; i++) {
+                        addUniqueOption(mPref, prefs[i], prefs[i]);
+                    }
+                }
+
+                function showPassword() {
+                    var pass = document.getElementById("uPass");
+
+                    if (pass.type === "password") {
+                        pass.type = "text";
+                    } else {
+                        pass.type = "password";
+                    }
+                }
+
+                function validate() {
+                    var fname = fNameOk();
+                    var lname = lNameOk();
+                    var email = emailOk();
+                    var password = passwordOk();
+                    var confirmPassword = confirmPasswordOk();
+                    var phone = phoneOk();
+                    var dob = dobOk() && bDateOK();
+                    var gender = genderOk();
+                    var terms = termsOk();
+
+                    return fname && lname && email && password && confirmPassword && phone && dob && gender && terms;
+                }
+
+                function fNameOk() {
+                    var fname = document.getElementById("fName");
+                    var fnameError = document.getElementById("fName_error");
+
+                    fnameError.innerHTML = "";
+                    fname.style.borderColor = "";
+
+                    if (fname.value.length == 0) {
+                        fnameError.innerHTML = "חסר שם פרטי!";
+                        fname.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function lNameOk() {
+                    var lname = document.getElementById("lName");
+                    var lnameError = document.getElementById("lName_error");
+
+                    lnameError.innerHTML = "";
+                    lname.style.borderColor = "";
+
+                    if (lname.value.length == 0) {
+                        lnameError.innerHTML = "חסר שם משפחה!";
+                        lname.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function emailOk() {
+                    var email = document.getElementById("uEmail");
+                    var emailError = document.getElementById("email_error");
+
+                    emailError.innerHTML = "";
+                    email.style.borderColor = "";
+
+                    if (email.value.length == 0) {
+                        emailError.innerHTML = "חסר אימייל!";
+                        email.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function passwordOk() {
+                    var password = document.getElementById("uPass");
+                    var passwordError = document.getElementById("password_error");
+
+                    passwordError.innerHTML = "";
+                    password.style.borderColor = "";
+
+                    if (password.value.length == 0) {
+                        passwordError.innerHTML = "חסרה סיסמה!";
+                        password.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function confirmPasswordOk() {
+                    var confirmPassword = document.getElementById("confirmPassword");
+                    var password = document.getElementById("uPass");
+                    var confirmPasswordError = document.getElementById("confirmPassword_error");
+
+                    confirmPasswordError.innerHTML = "";
+                    confirmPassword.style.borderColor = "";
+
+                    if (confirmPassword.value.length == 0) {
+                        confirmPasswordError.innerHTML = "חסר אימות סיסמה!";
+                        confirmPassword.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    if (confirmPassword.value != password.value) {
+                        confirmPasswordError.innerHTML = "הסיסמאות אינן תואמות!";
+                        confirmPassword.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function phoneOk() {
+                    var phone = document.getElementById("uMobile");
+                    var phoneError = document.getElementById("phone_error");
+
+                    phoneError.innerHTML = "";
+                    phone.style.borderColor = "";
+
+                    if (phone.value.length == 0) {
+                        phoneError.innerHTML = "חסר טלפון!";
+                        phone.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    if (phone.value.length != 7) {
+                        phoneError.innerHTML = "חסרות ספרות!";
+                        phone.style.borderColor = "Red";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                //dob אלה ראשי
+                //אלה ראשי תיבות של Date Of Birthday
+                function dobOk() {
+                    var day = document.getElementById("day");
+                    var month = document.getElementById("month");
+                    var year = document.getElementById("year");
+                    var dobError = document.getElementById("dob_error");
+
+                    dobError.innerHTML = "";
+                    day.style.borderColor = "";
+                    month.style.borderColor = "";
+                    year.style.borderColor = "";
+
+                    var isValid = true;
+
+                    if (day.value == "") {
+                        day.style.borderColor = "Red";
+                        isValid = false;
+                    }
+
+                    if (month.value == "") {
+                        month.style.borderColor = "Red";
+                        isValid = false;
+                    }
+
+                    if (year.value == "") {
+                        year.style.borderColor = "Red";
+                        isValid = false;
+                    }
+
+                    if (!isValid) {
+                        dobError.innerHTML = "חסר תאריך לידה!";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function bDateOK() {
+                    var bDate_day = document.getElementById("day");
+                    var bDate_month = document.getElementById("month");
+                    var bDate_year = document.getElementById("year");
+
+                    initializeElement("day");
+                    switch (bDate_month.value) {
+                        case '4':
+                        case '6':
+                        case '9':
+                        case '11':
+                            if (parseInt(bDate_day.value) == 31) {
+                                updateControl("bDay", "*בחודש זה יש 30 ימים");
+                                return false;
+                            }
+                            break;
+
+                        case '2':
+                            if (isLeapYear(parseInt(bDate_year.value))) {
+                                if (parseInt(bDate_day.value) > 29) {
+                                    updateControl("bDay", "*בחודש זה יש 29 ימים");
+                                    return false;
+                                }
+                            } else if (parseInt(bDate_day.value) > 28) {
+                                updateControl("bDay", "*בחודש זה יש 28 ימים");
+                                return false;
+                            }
+                            break;
+                    }
+                    return true;
+                }
+
+                function genderOk() {
+                    var genderError = document.getElementById("gender_error");
+                    var selectedGender = document.querySelector('input[name="gender"]:checked');
+
+                    genderError.innerHTML = "";
+
+                    if (!selectedGender) {
+                        genderError.innerHTML = "חסר מגדר!";
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                function termsOk() {
+                    var agreeTerms = document.getElementById("agreeTerms");
+                    var agreeTermsError = document.getElementById("agreeTerms_error");
+
+                    agreeTermsError.innerHTML = "";
+
+                    if (!agreeTerms.checked) {
+                        agreeTermsError.innerHTML = "יש לאשר את התקנון!";
+                        return false;
+                    }
+
+                    return true;
+                }
+    </script>
+
+</body>
+</html>
